@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cpu-stress-app
+spec:
+  replicas: 1 # We start with only 1 pod
+  selector:
+    matchLabels:
+      app: stress
+  template:
+    metadata:
+      labels:
+        app: stress
+    spec:
+      containers:
+      - name: web-app
+        # This image is designed to consume CPU on request
+        image: registry.k8s.io/hpa-example 
+        ports:
+        - containerPort: 80
+        # CRITICAL: Requests and Limits
+        resources:
+          requests:
+            cpu: "100m" # HPA will try to keep usage below 50% of this value
+          limits:
+            cpu: "500m"
